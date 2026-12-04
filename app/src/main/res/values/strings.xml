@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">One Tunnel</string>
+    <string name="app_subtitle">SSH • TLS • WS • Cloudflare</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_profiles">Profil</string>
+    <string name="nav_logs">Log</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Status -->
+    <string name="status_disconnected">Terputus</string>
+    <string name="status_connecting">Menghubungkan…</string>
+    <string name="status_reconnecting">Menghubungkan ulang…</string>
+    <string name="status_connected">Terhubung</string>
+    <string name="status_error">Gagal Terhubung</string>
+
+    <!-- Home -->
+    <string name="tap_to_connect">Ketuk untuk Terhubung</string>
+    <string name="tap_to_disconnect">Ketuk untuk Putuskan</string>
+    <string name="active_profile_label">Profil Aktif</string>
+    <string name="no_profile_selected">Belum ada profil. Tambahkan di tab Profil.</string>
+    <string name="upload_label">Unggah</string>
+    <string name="download_label">Unduh</string>
+    <string name="duration_label">Durasi</string>
+    <string name="mode_label">Mode</string>
+    <string name="ping_test">Tes Ping</string>
+    <string name="ping_measuring">Mengukur…</string>
+    <string name="quick_switch_profile">Ganti Profil</string>
+    <string name="tunnel_route_summary">TUN → tun2socks → SOCKS5 → SSH</string>
+
+    <!-- Profiles -->
+    <string name="profiles_title">Profil Tunnel</string>
+    <string name="add_profile">Tambah Profil</string>
+    <string name="import_profile">Impor</string>
+    <string name="export_all">Ekspor Semua</string>
+    <string name="import_clipboard">Tempel dari Clipboard</string>
+    <string name="import_file">Pilih File JSON</string>
+    <string name="export_clipboard">Salin JSON ke Clipboard</string>
+    <string name="export_file">Simpan ke File JSON</string>
+    <string name="profile_saved">Profil disimpan</string>
+    <string name="profile_deleted">Profil dihapus</string>
+    <string name="profile_duplicated">Profil diduplikasi</string>
+    <string name="profile_active_badge">AKTIF</string>
+
+    <!-- Profile Editor -->
+    <string name="editor_title_new">Profil Baru</string>
+    <string name="editor_title_edit">Edit Profil</string>
+    <string name="field_profile_name">Nama Profil</string>
+    <string name="field_connection_mode">Mode Koneksi</string>
+    <string name="field_ssh_host">SSH Host / IP</string>
+    <string name="field_ssh_port">Port SSH</string>
+    <string name="field_username">Username</string>
+    <string name="field_auth_type">Metode Autentikasi</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_private_key">Private Key</string>
+    <string name="field_password">Password</string>
+    <string name="field_private_key">Private Key (PEM / OpenSSH)</string>
+    <string name="load_key_file">Impor Key dari File</string>
+    <string name="field_key_passphrase">Passphrase Key (Opsional)</string>
+    <string name="field_sni">SNI / Server Name</string>
+    <string name="field_payload_or_host">Payload / Host Header</string>
+    <string name="field_ws_path">WebSocket Path (mis. /ssh)</string>
+    <string name="field_custom_headers">Header Tambahan (Key: Value per baris)</string>
+    <string name="field_proxy_host">Proxy Host</string>
+    <string name="field_proxy_port">Proxy Port</string>
+    <string name="field_udpgw_port">UDPGW Port (default 7300)</string>
+    <string name="field_dns_server">DNS Utama</string>
+    <string name="field_secondary_dns">DNS Sekunder</string>
+    <string name="field_keepalive">Keepalive (detik)</string>
+    <string name="field_compression">Aktifkan Kompresi SSH</string>
+    <string name="field_per_app_mode">Per-App VPN</string>
+    <string name="select_apps">Pilih Aplikasi</string>
+    <string name="save_profile">Simpan Profil</string>
+    <string name="cancel">Batal</string>
+
+    <!-- Logs -->
+    <string name="logs_title">Log Realtime</string>
+    <string name="logs_empty">Belum ada aktivitas tunnel.</string>
+    <string name="logs_copy">Salin</string>
+    <string name="logs_clear">Hapus</string>
+    <string name="logs_copied">Log disalin ke clipboard</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_info">Info</string>
+    <string name="filter_warn">Warn</string>
+    <string name="filter_error">Error</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="setting_theme">Tema Tampilan</string>
+    <string name="theme_dark_navy">Navy Gelap (Default)</string>
+    <string name="theme_light">Terang Klasik</string>
+    <string name="theme_system">Ikuti Sistem</string>
+    <string name="setting_auto_reconnect">Auto Reconnect Jaringan</string>
+    <string name="setting_auto_reconnect_desc">Hubungkan ulang otomatis saat Wi-Fi / Seluler berpindah</string>
+    <string name="setting_dns_override">Paksa DNS Tunnel</string>
+    <string name="setting_dns_override_desc">Cegah DNS leak dengan merutekan seluruh query DNS ke tunnel</string>
+    <string name="setting_ipv6_block">Blokir Kebocoran IPv6</string>
+    <string name="setting_ipv6_block_desc">Tangkap rute ::/0 ke TUN agar IPv6 tidak bocor</string>
+    <string name="setting_mtu">MTU Interface TUN</string>
+    <string name="setting_socks_port">Port SOCKS5 Lokal</string>
+    <string name="setting_always_on_hint">Buka Pengaturan VPN Android (Always-on)</string>
+    <string name="setting_core_info">One Tunnel Core • Rust + russh + rustls + smoltcp</string>
+
+    <!-- Notification & Permissions -->
+    <string name="notif_channel_name">Status VPN One Tunnel</string>
+    <string name="notif_channel_desc">Notifikasi koneksi aktif dan statistik tunnel</string>
+    <string name="notif_disconnect">Putuskan</string>
+    <string name="vpn_permission_denied">Izin VPN ditolak. Aktifkan izin VPN untuk terhubung.</string>
+    <string name="notif_permission_hint">Izinkan notifikasi agar status VPN tetap terlihat di latar belakang.</string>
+</resources>

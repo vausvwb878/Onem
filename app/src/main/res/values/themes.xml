@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.OneTunnel" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ot_gold</item>
+        <item name="colorOnPrimary">@color/ot_on_gold</item>
+        <item name="colorPrimaryContainer">@color/ot_gold_container</item>
+        <item name="colorOnPrimaryContainer">@color/ot_on_gold_container</item>
+
+        <item name="colorSecondary">@color/ot_gold_bright</item>
+        <item name="colorOnSecondary">@color/ot_on_gold</item>
+        <item name="colorSecondaryContainer">@color/ot_surface_elevated</item>
+        <item name="colorOnSecondaryContainer">@color/ot_text_primary</item>
+
+        <item name="android:colorBackground">@color/ot_background</item>
+        <item name="colorSurface">@color/ot_surface</item>
+        <item name="colorSurfaceVariant">@color/ot_surface_elevated</item>
+        <item name="colorOnSurface">@color/ot_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ot_text_secondary</item>
+        <item name="colorOutline">@color/ot_surface_stroke</item>
+        <item name="colorError">@color/ot_status_error</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="materialCardViewStyle">@style/Widget.OneTunnel.Card</item>
+    </style>
+
+    <style name="Widget.OneTunnel.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/ot_surface</item>
+        <item name="strokeColor">@color/ot_surface_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.OneTunnel.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/ot_nav_bg</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.OneTunnel.BottomNav.Indicator</item>
+        <item name="itemIconTint">@color/selector_nav_item</item>
+        <item name="itemTextColor">@color/selector_nav_item</item>
+    </style>
+
+    <style name="Widget.OneTunnel.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/ot_nav_indicator</item>
+    </style>
+
+</resources>

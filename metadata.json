@@ -1,0 +1,6 @@
+{
+  "name": "One Tunnel",
+  "description": "Lightweight Android SSH tunnel VPN client built with Kotlin and Rust",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

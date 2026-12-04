@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Classic Palette -->
+    <color name="ot_background">#F4F6FA</color>
+    <color name="ot_surface">#FFFFFF</color>
+    <color name="ot_surface_elevated">#EAEFF7</color>
+    <color name="ot_surface_stroke">#D4DCEB</color>
+
+    <color name="ot_gold">#9C7A16</color>
+    <color name="ot_gold_bright">#D4AF37</color>
+    <color name="ot_gold_container">#F8EFC8</color>
+    <color name="ot_on_gold">#FFFFFF</color>
+    <color name="ot_on_gold_container">#3D2E00</color>
+
+    <color name="ot_text_primary">#0B1220</color>
+    <color name="ot_text_secondary">#4B5B78</color>
+    <color name="ot_text_muted">#7786A3</color>
+
+    <color name="ot_status_connected">#16A34A</color>
+    <color name="ot_status_connecting">#D97706</color>
+    <color name="ot_status_error">#DC2626</color>
+    <color name="ot_status_idle">#64748B</color>
+
+    <color name="ot_nav_bg">#FFFFFF</color>
+    <color name="ot_nav_indicator">#F3E7BC</color>
+    <color name="ot_log_bg">#0F172A</color>
+    <color name="ot_log_text">#E2E8F0</color>
+</resources>
