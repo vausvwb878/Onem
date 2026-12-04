@@ -1,20 +1,45 @@
+
 name: Build One Tunnel Release APK
 
 on:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
+
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onetunnel-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-release:
+    name: Build Android Release
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
-      - name: Checkout repository
+      # ==========================================
+      # 1. CHECKOUT
+      # ==========================================
+
+      - name: Checkout Repository
         uses: actions/checkout@v4
+
+      # ==========================================
+      # 2. JAVA
+      # ==========================================
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -22,27 +47,55 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'ndk;27.2.12479018'
+      # ==========================================
+      # 3. ANDROID SDK + NDK
+      # ==========================================
 
-      - name: Install Rust toolchain & Android targets
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          sdkmanager --install "ndk;27.2.12479018"
+          yes | sdkmanager --licenses || true
+
+      # ==========================================
+      # 4. RUST TOOLCHAIN
+      # ==========================================
+
+      - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
 
-      - name: Cache Cargo & Gradle
+      # ==========================================
+      # 5. GRADLE
+      # ==========================================
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant Gradle Permission
+        run: chmod +x gradlew
+
+      # ==========================================
+      # 6. CARGO CACHE
+      # ==========================================
+
+      - name: Cache Cargo
         uses: actions/cache@v4
         with:
           path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/
-            ~/.cargo/git/
+            ~/.cargo/registry
+            ~/.cargo/git
             rust/target
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-onetunnel-${{ hashFiles('rust/Cargo.toml', 'gradle/libs.versions.toml') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      # ==========================================
+      # 7. INSTALL CARGO NDK
+      # ==========================================
 
       - name: Install cargo-ndk
         run: |
@@ -50,12 +103,28 @@ jobs:
             cargo install cargo-ndk --locked
           fi
 
-      - name: Build Rust native libraries (arm64-v8a & armeabi-v7a)
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+      # ==========================================
+      # 8. VERIFY PROJECT
+      # ==========================================
+
+      - name: Verify Project Structure
         run: |
-          mkdir -p app/src/main/jniLibs
-          cd rust
+          test -f gradlew
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f rust/Cargo.toml
+
+      # ==========================================
+      # 9. BUILD RUST NATIVE LIBRARIES
+      # ==========================================
+
+      - name: Build Rust Android Libraries
+        working-directory: rust
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: |
+          mkdir -p ../app/src/main/jniLibs
+
           cargo ndk \
             -t arm64-v8a \
             -t armeabi-v7a \
@@ -63,30 +132,161 @@ jobs:
             -o ../app/src/main/jniLibs \
             build --release
 
-      - name: Run unit tests
-        run: gradle :app:testDebugUnitTest
+      # ==========================================
+      # 10. VERIFY NATIVE LIBRARIES
+      # ==========================================
 
-      - name: Build Release Split APKs (R8 + shrinkResources)
+      - name: Verify Rust Libraries
+        run: |
+          echo "Checking generated native libraries..."
+
+          find app/src/main/jniLibs -type f -name "*.so" -print
+
+          if ! find app/src/main/jniLibs -type f -name "*.so" | grep -q .; then
+            echo "ERROR: No Rust shared libraries generated."
+            exit 1
+          fi
+
+      # ==========================================
+      # 11. GRADLE VALIDATION
+      # ==========================================
+
+      - name: Validate Gradle
+        run: ./gradlew --version
+
+      # ==========================================
+      # 12. UNIT TEST
+      # ==========================================
+
+      - name: Run Unit Tests
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --no-daemon \
+            --stacktrace
+
+      # ==========================================
+      # 13. RELEASE SIGNING
+      # ==========================================
+
+      - name: Prepare Release Signing
         env:
-          KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -z "$KEYSTORE_PATH" ]; then
-            keytool -genkeypair -v -keystore my-upload-key.jks -alias upload \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass android -keypass android -dname "CN=OneTunnel,O=OneTunnel,C=ID"
-            export KEYSTORE_PATH="$PWD/my-upload-key.jks"
-            export STORE_PASSWORD="android"
-            export KEY_PASSWORD="android"
-          fi
-          gradle assembleRelease
+          set -e
 
-      - name: Report APK sizes
-        run: find app/build/outputs/apk/release -name "*.apk" -exec ls -lh {} +
+          KEYSTORE="$RUNNER_TEMP/release.jks"
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+
+            if [ ! -s "$KEYSTORE" ]; then
+              echo "ERROR: Invalid keystore."
+              exit 1
+            fi
+
+            if [ -z "$STORE_PASSWORD" ] || \
+               [ -z "$KEY_PASSWORD" ] || \
+               [ -z "$KEY_ALIAS" ]; then
+              echo "ERROR: Signing secrets incomplete."
+              exit 1
+            fi
+
+          else
+
+            echo "WARNING: Generating temporary signing key."
+
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -alias upload \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass android \
+              -keypass android \
+              -dname "CN=OneTunnel,O=OneTunnel,C=ID"
+
+            echo "STORE_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=upload" >> "$GITHUB_ENV"
+
+          fi
+
+          echo "KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
+
+      # ==========================================
+      # 14. BUILD RELEASE APK
+      # ==========================================
+
+      - name: Build Release APK
+        run: |
+          ./gradlew assembleRelease \
+            --no-daemon \
+            --stacktrace \
+            --build-cache
+
+      # ==========================================
+      # 15. VERIFY APK
+      # ==========================================
+
+      - name: Verify Release APK
+        run: |
+          APK_DIR="app/build/outputs/apk/release"
+
+          if [ ! -d "$APK_DIR" ]; then
+            echo "ERROR: Release APK directory missing."
+            exit 1
+          fi
+
+          APK_COUNT=$(find "$APK_DIR" -type f -name "*.apk" | wc -l)
+
+          if [ "$APK_COUNT" -eq 0 ]; then
+            echo "ERROR: No APK generated."
+            exit 1
+          fi
+
+          echo "Generated APK files:"
+
+          find "$APK_DIR" -type f -name "*.apk" -exec ls -lh {} \;
+
+      # ==========================================
+      # 16. APK SIZE REPORT
+      # ==========================================
+
+      - name: APK Size Report
+        run: |
+          echo "================================"
+          echo "ONE TUNNEL APK SIZE REPORT"
+          echo "================================"
+
+          find app/build/outputs/apk/release \
+            -type f -name "*.apk" \
+            -exec du -h {} \;
+
+      # ==========================================
+      # 17. UPLOAD RELEASE APK
+      # ==========================================
 
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: onetunnel-release-apks
+          name: OneTunnel-Release-APK
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      # ==========================================
+      # 18. UPLOAD RUST LIBRARIES
+      # ==========================================
+
+      - name: Upload Rust Native Libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneTunnel-Rust-Libraries
+          path: app/src/main/jniLibs/**/*.so
+          if-no-files-found: warn
+          retention-days: 7
